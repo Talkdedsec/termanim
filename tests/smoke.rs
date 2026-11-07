@@ -16,7 +16,7 @@ fn every_effect_draws_on_any_size() {
                 f(&mut c, 1000.0, 0.25);
                 let mut out = String::new();
                 c.render(&mut out);
-                assert!(out.starts_with("\x1b[1;1H"), "{}", e.name);
+                assert!(out.starts_with("\x1b[0m\x1b[1;1H"), "{}", e.name);
             }
         }
     }

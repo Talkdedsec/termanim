@@ -22,24 +22,26 @@
 </head>
 <body>
 <main>
-  <img src="hero.svg" alt="termanim">
-  <p>61 ASCII animations for the terminal: loaders, text effects and scenes. A small Rust library with a CLI gallery. Works in cmd, PowerShell, Windows Terminal, Linux and macOS.</p>
+  <img src="hero.gif" alt="termanim">
+  <p>77 ASCII animations and a toolkit for the terminal: loaders, text effects, scenes, particle physics, 3D models, live audio visualizers, image/GIF to ASCII, timeline scripts and GIF/SVG export. Works in cmd, PowerShell, Windows Terminal, Linux and macOS.</p>
   <nav>
     <a class="dl" href="https://github.com/Talkdedsec/termanim/releases/latest">Download for Windows</a>
     <a href="https://github.com/Talkdedsec/termanim">Source</a>
-    <a href="https://github.com/Talkdedsec/termanim/blob/main/README.tr.md">Türkçe</a>
+    <a href="https://github.com/Talkdedsec/termanim/blob/master/README.tr.md">Türkçe</a>
   </nav>
-  <img src="demo.svg" alt="donut, matrix, cube, fireworks, starfield and aquarium effects">
+  <img src="demo.gif" alt="donut, galaxy, matrix, 3D knot, fireworks, cloth and aquarium">
 
   <h2>Install from source</h2>
   <pre>cargo install --git https://github.com/Talkdedsec/termanim</pre>
 
   <h2>Usage</h2>
-  <pre>termanim                         # browse: &lt;- -&gt; switch, +/- fps, q quit
-termanim list                    # effect names
-termanim play fire               # one effect, any key quits
-termanim play wave --text HELLO  # custom text
-termanim frames art.txt --fps 6  # your own frames, split by '---'</pre>
+  <pre>termanim                          # gallery: &lt;- -&gt; switch, / search, o options, f favourite, q quit
+termanim play fire --theme amber  # one effect
+termanim audio                    # visualizers for what the PC plays
+termanim image cat.gif            # image or GIF as ASCII
+termanim model teapot.obj         # spin a 3D model
+termanim script intro.tm          # timeline with transitions
+termanim export galaxy out.gif    # record to gif, svg or txt</pre>
 
   <footer>MIT © Talkdedsec · <a href="https://talkdedsec.com">talkdedsec.com</a></footer>
 </main>

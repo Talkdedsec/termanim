@@ -21,6 +21,8 @@ usage:
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines
+  termanim export <name|file.tm> <out.gif|.svg|.txt>
+                                record an effect or script (--cols 80 --rows 24 --fps 15 --secs 4 --font f.ttf)
   termanim script <file.tm>     play a timeline: effects, transitions and layers (see examples/intro.tm)
   termanim model <file.obj>     spin a 3D model, lit and shaded
   termanim image <file>         show a png/jpg/webp/bmp or play a gif (--mode blocks|braille|ascii|edges)
@@ -66,6 +68,7 @@ fn run() -> Result<(), String> {
     let secs = num(&mut args, "--secs")?;
     let speed = num(&mut args, "--speed")?.unwrap_or(1.0);
     let mode = take(&mut args, "--mode")?;
+    let (cols, rows, font) = (num(&mut args, "--cols")?, num(&mut args, "--rows")?, take(&mut args, "--font")?);
     let theme = match take(&mut args, "--theme")? {
         Some(t) => Theme::parse(&t).ok_or(format!("unknown theme '{t}', one of: {}", Theme::ALL.map(Theme::name).join(" ")))?,
         None => Theme::Original,
@@ -98,6 +101,31 @@ fn run() -> Result<(), String> {
             };
             let clip = Clip::open(path).map_err(|e| format!("{path}: {e}"))?;
             io(play_with(clip_effect(clip, mode), &settings(30.0), secs))
+        }
+        #[cfg(feature = "export")]
+        ["export", what, out] => {
+            use termanim::export;
+            let fx = if what.ends_with(".tm") {
+                let src = fs::read_to_string(what).map_err(|e| format!("{what}: {e}"))?;
+                Script::parse(&src).map_err(|e| format!("{what}: {e}"))?.into_effect()
+            } else {
+                (find(what).ok_or(format!("unknown effect '{what}', see `termanim list`"))?.make)(&text)
+            };
+            let (cols, rows) = (cols.unwrap_or(80.0) as usize, rows.unwrap_or(24.0) as usize);
+            let fps = fps.unwrap_or(15.0).clamp(1.0, 60.0);
+            let frames = export::record(fx, cols, rows, fps / speed, secs.unwrap_or(4.0), theme);
+            let bytes = match out.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+                Some("gif") => {
+                    let font = export::load_font(font.as_deref().map(std::path::Path::new))?;
+                    export::to_gif(&frames, fps, &font, 16.0)?
+                }
+                Some("svg") => export::to_svg(&frames, fps).into_bytes(),
+                Some("txt") => export::to_text(&frames).into_bytes(),
+                _ => return Err("output must end in .gif, .svg or .txt".into()),
+            };
+            fs::write(out, &bytes).map_err(|e| format!("{out}: {e}"))?;
+            println!("{out}: {} frames, {} KB", frames.len(), bytes.len() / 1024);
+            Ok(())
         }
         ["script", path] => {
             let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;

@@ -5,6 +5,8 @@ mod font;
 pub mod fx;
 #[cfg(feature = "audio")]
 pub mod audio;
+#[cfg(feature = "export")]
+pub mod export;
 pub mod inline;
 #[cfg(feature = "media")]
 pub mod media;
@@ -72,6 +74,7 @@ pub struct Cell {
 
 pub const BLANK: Cell = Cell { ch: ' ', fg: (255, 255, 255), bg: None };
 
+#[derive(Clone)]
 pub struct Canvas {
     pub w: usize,
     pub h: usize,

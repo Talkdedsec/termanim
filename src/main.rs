@@ -5,7 +5,7 @@ const HELP: &str = "termanim - ASCII animations for the terminal
 
 usage:
   termanim                      browse every effect (<- -> switch, / search, o options, q quit)
-  termanim loaders|text|scenes  browse one group
+  termanim loaders|text|scenes|physics  browse one group
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines
@@ -65,8 +65,9 @@ fn run() -> Result<(), String> {
         ["loaders"] => io(gallery(&group(Kind::Loader), settings(30.0))),
         ["text"] => io(gallery(&group(Kind::Text), settings(30.0))),
         ["scenes"] => io(gallery(&group(Kind::Scene), settings(30.0))),
+        ["physics"] => io(gallery(&group(Kind::Physics), settings(30.0))),
         ["list"] => {
-            for (k, title) in [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes")] {
+            for (k, title) in [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes"), (Kind::Physics, "physics")] {
                 let names: Vec<_> = group(k).iter().map(|e| e.name).collect();
                 println!("{title} ({}):\n  {}\n", names.len(), names.join("  "));
             }

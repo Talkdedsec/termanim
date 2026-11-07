@@ -2,6 +2,7 @@
 
 pub mod loaders;
 pub mod scenes;
+pub mod sim;
 pub mod text;
 
 use crate::{Effect, Rgb, effect};

@@ -54,6 +54,7 @@ pub struct Entry {
 
 /// Every built-in effect, loaders first.
 pub fn effects() -> Vec<Entry> {
+    #[allow(unused_mut)] // only extended when the audio feature is on
     let mut v = [fx::loaders::list(), fx::text::list(), fx::scenes::list(), fx::sim::list(), fx::models::list()].concat();
     #[cfg(feature = "audio")]
     v.extend(audio::list());

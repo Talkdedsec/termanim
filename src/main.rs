@@ -61,6 +61,8 @@ fn num(args: &mut Vec<String>, flag: &str) -> Result<Option<f64>, String> {
         .transpose()
 }
 
+// Some flags are only read by commands behind the media/export features.
+#[cfg_attr(not(all(feature = "media", feature = "export")), allow(unused_variables))]
 fn run() -> Result<(), String> {
     let mut args: Vec<String> = env::args().skip(1).collect();
     let text = take(&mut args, "--text")?.unwrap_or_default();

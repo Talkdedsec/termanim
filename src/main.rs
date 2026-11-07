@@ -13,6 +13,7 @@ usage:
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines
   termanim model <file.obj>     spin a 3D model, lit and shaded
+  termanim image <file>         show a png/jpg/webp/bmp or play a gif (--mode blocks|braille|ascii|edges)
 
 options:
   --text <s>   text or label shown by the effect
@@ -54,6 +55,7 @@ fn run() -> Result<(), String> {
     let fps = num(&mut args, "--fps")?;
     let secs = num(&mut args, "--secs")?;
     let speed = num(&mut args, "--speed")?.unwrap_or(1.0);
+    let mode = take(&mut args, "--mode")?;
     let theme = match take(&mut args, "--theme")? {
         Some(t) => Theme::parse(&t).ok_or(format!("unknown theme '{t}', one of: {}", Theme::ALL.map(Theme::name).join(" ")))?,
         None => Theme::Original,
@@ -76,6 +78,16 @@ fn run() -> Result<(), String> {
                 println!("{title} ({}):\n  {}\n", names.len(), names.join("  "));
             }
             Ok(())
+        }
+        #[cfg(feature = "media")]
+        ["image", path] => {
+            use termanim::media::{Clip, Mode, clip_effect};
+            let mode = match &mode {
+                Some(m) => Mode::parse(m).ok_or(format!("unknown mode '{m}', one of: ascii blocks braille edges"))?,
+                None => Mode::Blocks,
+            };
+            let clip = Clip::open(path).map_err(|e| format!("{path}: {e}"))?;
+            io(play_with(clip_effect(clip, mode), &settings(30.0), secs))
         }
         ["model", path] => {
             let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;

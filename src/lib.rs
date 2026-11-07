@@ -4,6 +4,8 @@
 mod font;
 pub mod fx;
 pub mod inline;
+#[cfg(feature = "media")]
+pub mod media;
 pub mod mesh;
 pub mod physics;
 mod term;

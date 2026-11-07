@@ -11,5 +11,17 @@ readme = "README.md"
 keywords = ["ascii", "animation", "terminal", "cli", "tui"]
 categories = ["command-line-utilities", "command-line-interface"]
 
+[features]
+default = ["media", "audio", "export"]
+# Image and GIF to ASCII.
+media = ["dep:image"]
+# Microphone / system audio visualizers.
+audio = ["dep:cpal"]
+# Record effects to GIF, SVG or text.
+export = ["dep:fontdue", "dep:image"]
+
 [dependencies]
+cpal = { version = "0.18.2", optional = true }
 crossterm = "0.29.0"
+fontdue = { version = "0.9.5", optional = true }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"], optional = true }

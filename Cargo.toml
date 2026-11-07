@@ -2,5 +2,8 @@
 name = "termanim"
 version = "0.1.0"
 edition = "2024"
+authors = ["Talkdedsec"]
+description = "ASCII animations for the terminal: loaders, text effects and scenes"
 
 [dependencies]
+crossterm = "0.29.0"

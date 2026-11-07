@@ -10,5 +10,7 @@ Terminal (cmd / Windows Terminal) için ASCII animasyon kütüphanesi + CLI. Rus
 - `tests/smoke.rs` — tüm efektleri 1x1..203x61 boyutlarda çalıştırır
 
 ## Durum (2026-11-07)
-- 61 efekt hazır, kullanıcı galeriden beğendiklerini seçecek.
-- Sıradaki: seçilen efektleri parlatmak, istenmeyenleri silmek; yayın yoksa README/LICENSE yok.
+- 61 efekt, v1.0.0 yayına hazır (README EN+TR, MIT, SECURITY, docs/ Pages sitesi).
+- README görselleri: `cargo run --release --example record -- docs/demo.svg 72 20 10 2.5 donut matrix ...`
+- OG görseli: `Desktop\Medya\og-images\termanim.png` (`node generate-og.mjs termanim`, panel `termanim-panel.svg`).
+- Sıradaki: kütüphaneyi genişletmek (kullanıcı yeni özellikler ekleyecek).

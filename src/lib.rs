@@ -4,9 +4,11 @@
 mod font;
 pub mod fx;
 mod term;
+mod theme;
 
 pub use font::{ADVANCE, big_pixels, big_text, big_width};
-pub use term::{gallery, play};
+pub use term::{Settings, gallery, play, play_with};
+pub use theme::Theme;
 
 use std::fmt::Write as _;
 
@@ -49,9 +51,11 @@ pub fn find(name: &str) -> Option<Entry> {
 pub struct Cell {
     pub ch: char,
     pub fg: Rgb,
+    /// `None` keeps the terminal's own background.
+    pub bg: Option<Rgb>,
 }
 
-const BLANK: Cell = Cell { ch: ' ', fg: (255, 255, 255) };
+pub const BLANK: Cell = Cell { ch: ' ', fg: (255, 255, 255), bg: None };
 
 pub struct Canvas {
     pub w: usize,
@@ -87,8 +91,33 @@ impl Canvas {
 
     /// Out-of-bounds writes are ignored, so effects can draw past the edges.
     pub fn set(&mut self, x: i32, y: i32, ch: char, fg: Rgb) {
+        self.put(x, y, Cell { ch, fg, bg: None });
+    }
+
+    pub fn put(&mut self, x: i32, y: i32, cell: Cell) {
         if let Some(i) = self.idx(x, y) {
-            self.cells[i] = Cell { ch, fg };
+            self.cells[i] = cell;
+        }
+    }
+
+    pub fn cell(&self, x: i32, y: i32) -> Option<Cell> {
+        self.idx(x, y).map(|i| self.cells[i])
+    }
+
+    pub fn cells(&self) -> &[Cell] {
+        &self.cells
+    }
+
+    pub fn cells_mut(&mut self) -> &mut [Cell] {
+        &mut self.cells
+    }
+
+    /// Draws `src` over this canvas; blank cells without a background stay transparent.
+    pub fn overlay(&mut self, src: &Canvas) {
+        for (d, s) in self.cells.iter_mut().zip(&src.cells) {
+            if s.ch != ' ' || s.bg.is_some() {
+                *d = *s;
+            }
         }
     }
 
@@ -155,13 +184,21 @@ impl Canvas {
     /// Writes the whole canvas as ANSI (24-bit colour) into `out`, starting at the top-left.
     pub fn render(&self, out: &mut String) {
         out.clear();
-        let mut last = None;
+        out.push_str("\x1b[0m");
+        let (mut fg, mut bg) = (None, None);
         for y in 0..self.h {
             let _ = write!(out, "\x1b[{};1H", y + 1);
             for c in &self.cells[y * self.w..(y + 1) * self.w] {
-                if c.ch != ' ' && last != Some(c.fg) {
+                if c.bg != bg {
+                    match c.bg {
+                        Some(b) => _ = write!(out, "\x1b[48;2;{};{};{}m", b.0, b.1, b.2),
+                        None => out.push_str("\x1b[49m"),
+                    }
+                    bg = c.bg;
+                }
+                if c.ch != ' ' && fg != Some(c.fg) {
                     let _ = write!(out, "\x1b[38;2;{};{};{}m", c.fg.0, c.fg.1, c.fg.2);
-                    last = Some(c.fg);
+                    fg = Some(c.fg);
                 }
                 out.push(c.ch);
             }

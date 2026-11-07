@@ -1,10 +1,10 @@
 use std::{env, fs, process};
-use termanim::{Kind, effects, find, fx, gallery, play};
+use termanim::{Kind, Settings, Theme, effects, find, fx, gallery, play_with};
 
 const HELP: &str = "termanim - ASCII animations for the terminal
 
 usage:
-  termanim                      browse every effect (<- -> switch, +/- fps, q quit)
+  termanim                      browse every effect (<- -> switch, / search, o options, q quit)
   termanim loaders|text|scenes  browse one group
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
@@ -13,7 +13,14 @@ usage:
 options:
   --text <s>   text or label shown by the effect
   --fps <n>    frames per second (default 30, frames: 8)
-  --secs <n>   stop after n seconds (play / frames)";
+  --secs <n>   stop after n seconds (play / frames)
+  --speed <n>  time multiplier, e.g. 0.5 or 2
+  --theme <t>  original matrix amber neon gold ice fire mono
+
+gallery keys:
+  <- ->  switch      /  search      o  options (text, theme, speed, fps)
+  f  favourite       v  favourites only      space  pause      r  restart
+  t  next theme      [ ]  speed      + -  fps      q  quit";
 
 fn main() {
     if let Err(e) = run() {
@@ -42,16 +49,22 @@ fn run() -> Result<(), String> {
     let text = take(&mut args, "--text")?.unwrap_or_default();
     let fps = num(&mut args, "--fps")?;
     let secs = num(&mut args, "--secs")?;
+    let speed = num(&mut args, "--speed")?.unwrap_or(1.0);
+    let theme = match take(&mut args, "--theme")? {
+        Some(t) => Theme::parse(&t).ok_or(format!("unknown theme '{t}', one of: {}", Theme::ALL.map(Theme::name).join(" ")))?,
+        None => Theme::Original,
+    };
     let rate = |default: f64| fps.unwrap_or(default).clamp(1.0, 120.0) as u32;
+    let settings = |default_fps: f64| Settings { text: text.clone(), theme, speed, fps: rate(default_fps) };
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
 
     let group = |k: Kind| effects().into_iter().filter(|e| e.kind == k).collect::<Vec<_>>();
     let io = |r: std::io::Result<()>| r.map_err(|e| e.to_string());
     match args.as_slice() {
-        [] => io(gallery(&effects(), &text, rate(30.0))),
-        ["loaders"] => io(gallery(&group(Kind::Loader), &text, rate(30.0))),
-        ["text"] => io(gallery(&group(Kind::Text), &text, rate(30.0))),
-        ["scenes"] => io(gallery(&group(Kind::Scene), &text, rate(30.0))),
+        [] => io(gallery(&effects(), settings(30.0))),
+        ["loaders"] => io(gallery(&group(Kind::Loader), settings(30.0))),
+        ["text"] => io(gallery(&group(Kind::Text), settings(30.0))),
+        ["scenes"] => io(gallery(&group(Kind::Scene), settings(30.0))),
         ["list"] => {
             for (k, title) in [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes")] {
                 let names: Vec<_> = group(k).iter().map(|e| e.name).collect();
@@ -61,12 +74,12 @@ fn run() -> Result<(), String> {
         }
         ["play", name] => {
             let e = find(name).ok_or(format!("unknown effect '{name}', see `termanim list`"))?;
-            io(play((e.make)(&text), rate(30.0), secs))
+            io(play_with((e.make)(&text), &settings(30.0), secs))
         }
         ["frames", path] => {
             let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-            let r = rate(8.0);
-            io(play(fx::frames(&src, r as f64), r, secs))
+            let s = settings(8.0);
+            io(play_with(fx::frames(&src, s.fps as f64), &s, secs))
         }
         ["help" | "-h" | "--help"] => {
             println!("{HELP}");

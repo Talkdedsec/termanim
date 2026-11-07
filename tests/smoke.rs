@@ -23,6 +23,20 @@ fn every_effect_draws_on_any_size() {
 }
 
 #[test]
+fn themes_recolour_without_touching_text() {
+    let mut f = (termanim::find("fire").unwrap().make)("");
+    let mut c = Canvas::new(40, 12);
+    f(&mut c, 3.0, 0.1);
+    let chars: Vec<char> = c.cells().iter().map(|x| x.ch).collect();
+    for t in termanim::Theme::ALL {
+        let mut d = Canvas::new(40, 12);
+        d.overlay(&c);
+        t.apply(&mut d);
+        assert_eq!(chars, d.cells().iter().map(|x| x.ch).collect::<Vec<_>>(), "{t:?}");
+    }
+}
+
+#[test]
 fn names_are_unique() {
     let mut names: Vec<_> = effects().iter().map(|e| e.name).collect();
     let n = names.len();

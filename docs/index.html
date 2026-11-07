@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>termanim</title>
+<meta name="description" content="61 ASCII animations for the terminal: loaders, text effects and scenes. Rust library + CLI.">
+<style>
+  :root { --bg: #1a1a1a; --panel: #222; --line: #2f2f2f; --fg: #e6e6e6; --dim: #9a9a9a; --accent: #FFD600; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 Consolas, "DejaVu Sans Mono", Menlo, monospace; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  h2 { color: var(--accent); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; margin: 40px 0 12px; }
+  p { color: var(--dim); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 14px; }
+  a { color: var(--accent); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 28px; }
+  .dl { display: inline-block; background: var(--accent); color: #111; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+  footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="hero.svg" alt="termanim">
+  <p>61 ASCII animations for the terminal: loaders, text effects and scenes. A small Rust library with a CLI gallery. Works in cmd, PowerShell, Windows Terminal, Linux and macOS.</p>
+  <nav>
+    <a class="dl" href="https://github.com/Talkdedsec/termanim/releases/latest">Download for Windows</a>
+    <a href="https://github.com/Talkdedsec/termanim">Source</a>
+    <a href="https://github.com/Talkdedsec/termanim/blob/main/README.tr.md">Türkçe</a>
+  </nav>
+  <img src="demo.svg" alt="donut, matrix, cube, fireworks, starfield and aquarium effects">
+
+  <h2>Install from source</h2>
+  <pre>cargo install --git https://github.com/Talkdedsec/termanim</pre>
+
+  <h2>Usage</h2>
+  <pre>termanim                         # browse: &lt;- -&gt; switch, +/- fps, q quit
+termanim list                    # effect names
+termanim play fire               # one effect, any key quits
+termanim play wave --text HELLO  # custom text
+termanim frames art.txt --fps 6  # your own frames, split by '---'</pre>
+
+  <footer>MIT © Talkdedsec · <a href="https://talkdedsec.com">talkdedsec.com</a></footer>
+</main>
+</body>
+</html>

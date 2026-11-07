@@ -1,9 +1,15 @@
 [package]
 name = "termanim"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 authors = ["Talkdedsec"]
 description = "ASCII animations for the terminal: loaders, text effects and scenes"
+license = "MIT"
+repository = "https://github.com/Talkdedsec/termanim"
+homepage = "https://talkdedsec.github.io/termanim/"
+readme = "README.md"
+keywords = ["ascii", "animation", "terminal", "cli", "tui"]
+categories = ["command-line-utilities", "command-line-interface"]
 
 [dependencies]
 crossterm = "0.29.0"

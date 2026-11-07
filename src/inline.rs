@@ -117,7 +117,13 @@ impl Spinner {
 
     fn end(mut self, mark: &str, msg: &str) {
         self.ticker.halt();
-        println!("{mark} {msg}");
+        if io::stdout().is_terminal() {
+            println!("{mark} {msg}");
+        } else {
+            // Keep only the symbol between the colour codes for logs and pipes.
+            let plain = mark.split('m').nth(1).and_then(|s| s.split('\x1b').next()).unwrap_or("");
+            println!("{plain} {msg}");
+        }
     }
 }
 

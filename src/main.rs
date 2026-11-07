@@ -1,5 +1,6 @@
 use std::{env, fs, process};
 use termanim::mesh::Mesh;
+use termanim::script::Script;
 use termanim::{Kind, Settings, Theme, effects, find, fx, gallery, play_with};
 
 const GROUPS: [(Kind, &str); 6] = [
@@ -20,6 +21,7 @@ usage:
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines
+  termanim script <file.tm>     play a timeline: effects, transitions and layers (see examples/intro.tm)
   termanim model <file.obj>     spin a 3D model, lit and shaded
   termanim image <file>         show a png/jpg/webp/bmp or play a gif (--mode blocks|braille|ascii|edges)
 
@@ -96,6 +98,15 @@ fn run() -> Result<(), String> {
             };
             let clip = Clip::open(path).map_err(|e| format!("{path}: {e}"))?;
             io(play_with(clip_effect(clip, mode), &settings(30.0), secs))
+        }
+        ["script", path] => {
+            let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let sc = Script::parse(&src).map_err(|e| format!("{path}: {e}"))?;
+            let mut s = settings(sc.fps.map_or(30.0, f64::from));
+            s.theme = sc.theme.unwrap_or(s.theme);
+            // A non-looping script ends on its own unless --secs says otherwise.
+            let stop = secs.or((!sc.looped).then(|| sc.duration() / s.speed));
+            io(play_with(sc.into_effect(), &s, stop))
         }
         ["model", path] => {
             let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;

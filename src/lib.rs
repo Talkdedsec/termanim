@@ -10,6 +10,7 @@ pub mod inline;
 pub mod media;
 pub mod mesh;
 pub mod physics;
+pub mod script;
 mod term;
 mod theme;
 

@@ -38,6 +38,13 @@ fn themes_recolour_without_touching_text() {
 }
 
 #[test]
+fn bundled_examples_load() {
+    let s = termanim::script::Script::parse(include_str!("../examples/intro.tm")).unwrap();
+    assert!(s.looped && s.duration() > 10.0);
+    termanim::mesh::Mesh::parse_obj(include_str!("../examples/pyramid.obj")).unwrap();
+}
+
+#[test]
 fn names_are_unique() {
     let mut names: Vec<_> = effects().iter().map(|e| e.name).collect();
     let n = names.len();

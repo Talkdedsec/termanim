@@ -3,6 +3,8 @@
 
 mod font;
 pub mod fx;
+#[cfg(feature = "audio")]
+pub mod audio;
 pub mod inline;
 #[cfg(feature = "media")]
 pub mod media;
@@ -35,6 +37,8 @@ pub enum Kind {
     Scene,
     Physics,
     Model,
+    /// Live audio visualizers (they open a sound device when first drawn).
+    Audio,
 }
 
 #[derive(Clone, Copy)]
@@ -47,7 +51,10 @@ pub struct Entry {
 
 /// Every built-in effect, loaders first.
 pub fn effects() -> Vec<Entry> {
-    [fx::loaders::list(), fx::text::list(), fx::scenes::list(), fx::sim::list(), fx::models::list()].concat()
+    let mut v = [fx::loaders::list(), fx::text::list(), fx::scenes::list(), fx::sim::list(), fx::models::list()].concat();
+    #[cfg(feature = "audio")]
+    v.extend(audio::list());
+    v
 }
 
 pub fn find(name: &str) -> Option<Entry> {

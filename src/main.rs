@@ -2,13 +2,21 @@ use std::{env, fs, process};
 use termanim::mesh::Mesh;
 use termanim::{Kind, Settings, Theme, effects, find, fx, gallery, play_with};
 
-const GROUPS: [(Kind, &str); 5] = [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes"), (Kind::Physics, "physics"), (Kind::Model, "models")];
+const GROUPS: [(Kind, &str); 6] = [
+    (Kind::Loader, "loaders"),
+    (Kind::Text, "text"),
+    (Kind::Scene, "scenes"),
+    (Kind::Physics, "physics"),
+    (Kind::Model, "models"),
+    (Kind::Audio, "audio"),
+];
 
 const HELP: &str = "termanim - ASCII animations for the terminal
 
 usage:
   termanim                      browse every effect (<- -> switch, / search, o options, q quit)
-  termanim <group>              browse one group: loaders text scenes physics models
+  termanim <group>              browse one group: loaders text scenes physics models audio
+                                (audio uses what the PC plays; --text mic for the microphone)
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines

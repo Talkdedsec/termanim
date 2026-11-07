@@ -3,7 +3,8 @@ use termanim::{Canvas, effects, fx};
 /// Every effect must survive odd sizes, long runs and non-ASCII text without panicking.
 #[test]
 fn every_effect_draws_on_any_size() {
-    for e in effects() {
+    // Audio effects open real sound devices; they are covered by unit tests instead.
+    for e in effects().into_iter().filter(|e| e.kind != termanim::Kind::Audio) {
         for &(w, h) in &[(1, 1), (7, 3), (80, 24), (203, 61)] {
             for text in ["", "Çalış 42!"] {
                 let mut c = Canvas::new(w, h);

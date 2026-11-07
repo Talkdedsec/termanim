@@ -3,6 +3,7 @@
 
 mod font;
 pub mod fx;
+pub mod inline;
 mod term;
 mod theme;
 

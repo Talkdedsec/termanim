@@ -1,6 +1,7 @@
 //! Built-in effects and the ASCII frame player.
 
 pub mod loaders;
+pub mod models;
 pub mod scenes;
 pub mod sim;
 pub mod text;

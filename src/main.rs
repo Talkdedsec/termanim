@@ -1,14 +1,18 @@
 use std::{env, fs, process};
+use termanim::mesh::Mesh;
 use termanim::{Kind, Settings, Theme, effects, find, fx, gallery, play_with};
+
+const GROUPS: [(Kind, &str); 5] = [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes"), (Kind::Physics, "physics"), (Kind::Model, "models")];
 
 const HELP: &str = "termanim - ASCII animations for the terminal
 
 usage:
   termanim                      browse every effect (<- -> switch, / search, o options, q quit)
-  termanim loaders|text|scenes|physics  browse one group
+  termanim <group>              browse one group: loaders text scenes physics models
   termanim list                 list effect names
   termanim play <name>          play one effect, any key quits
   termanim frames <file>        play ASCII art frames separated by '---' lines
+  termanim model <file.obj>     spin a 3D model, lit and shaded
 
 options:
   --text <s>   text or label shown by the effect
@@ -62,16 +66,21 @@ fn run() -> Result<(), String> {
     let io = |r: std::io::Result<()>| r.map_err(|e| e.to_string());
     match args.as_slice() {
         [] => io(gallery(&effects(), settings(30.0))),
-        ["loaders"] => io(gallery(&group(Kind::Loader), settings(30.0))),
-        ["text"] => io(gallery(&group(Kind::Text), settings(30.0))),
-        ["scenes"] => io(gallery(&group(Kind::Scene), settings(30.0))),
-        ["physics"] => io(gallery(&group(Kind::Physics), settings(30.0))),
+        [g] if GROUPS.iter().any(|(_, n)| n == g) => {
+            let k = GROUPS.iter().find(|(_, n)| n == g).map(|(k, _)| *k).unwrap_or(Kind::Scene);
+            io(gallery(&group(k), settings(30.0)))
+        }
         ["list"] => {
-            for (k, title) in [(Kind::Loader, "loaders"), (Kind::Text, "text"), (Kind::Scene, "scenes"), (Kind::Physics, "physics")] {
+            for (k, title) in GROUPS {
                 let names: Vec<_> = group(k).iter().map(|e| e.name).collect();
                 println!("{title} ({}):\n  {}\n", names.len(), names.join("  "));
             }
             Ok(())
+        }
+        ["model", path] => {
+            let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let mesh = Mesh::parse_obj(&src).map_err(|e| format!("{path}: {e}"))?;
+            io(play_with(fx::models::spin(mesh, (255, 214, 0)), &settings(30.0), secs))
         }
         ["play", name] => {
             let e = find(name).ok_or(format!("unknown effect '{name}', see `termanim list`"))?;

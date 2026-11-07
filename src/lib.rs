@@ -4,6 +4,7 @@
 mod font;
 pub mod fx;
 pub mod inline;
+pub mod mesh;
 pub mod physics;
 mod term;
 mod theme;
@@ -31,6 +32,7 @@ pub enum Kind {
     Text,
     Scene,
     Physics,
+    Model,
 }
 
 #[derive(Clone, Copy)]
@@ -43,7 +45,7 @@ pub struct Entry {
 
 /// Every built-in effect, loaders first.
 pub fn effects() -> Vec<Entry> {
-    [fx::loaders::list(), fx::text::list(), fx::scenes::list(), fx::sim::list()].concat()
+    [fx::loaders::list(), fx::text::list(), fx::scenes::list(), fx::sim::list(), fx::models::list()].concat()
 }
 
 pub fn find(name: &str) -> Option<Entry> {
